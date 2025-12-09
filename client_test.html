@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socket Client Test</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #222; color: #fff; }
+        .log { margin-top: 20px; border: 1px solid #444; padding: 10px; height: 300px; overflow-y: auto; background: #111; }
+        .entry { border-bottom: 1px solid #333; padding: 5px 0; }
+        .success { color: #4f4; }
+        .alert { color: #ff4; }
+        input, button { padding: 8px; border-radius: 4px; border: none; }
+        button { cursor: pointer; background: #007bff; color: white; }
+    </style>
+</head>
+<body>
+    <h1>Socket Notification Receiver</h1>
+    <div>
+        <label>Device ID:</label>
+        <input type="text" id="deviceId" value="iphone-v1">
+        <button onclick="register()">Connect & Register</button>
+    </div>
+
+    <div class="log" id="logBox"></div>
+
+    <script>
+        const socket = io();
+        const logBox = document.getElementById('logBox');
+
+        function log(msg, type = '') {
+            const div = document.createElement('div');
+            div.className = 'entry ' + type;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            logBox.prepend(div);
+        }
+
+        socket.on('connect', () => {
+            log('Connected to server', 'success');
+        });
+
+        socket.on('registered', (data) => {
+            log(data.message, 'success');
+        });
+
+        socket.on('new_order', (data) => {
+            log('NUEVO PEDIDO RECIBIDO: ' + JSON.stringify(data), 'alert');
+            // Play sound or vibrate here if needed
+            alert('New Order Received!\n' + JSON.stringify(data, null, 2));
+        });
+
+        socket.on('disconnect', () => {
+             log('Disconnected from server');
+        });
+
+        function register() {
+            const id = document.getElementById('deviceId').value;
+            if(!id) return alert('Enter an ID');
+            
+            socket.emit('register', { id });
+            log(`Sent register request for ID: ${id}`);
+        }
+    </script>
+</body>
+</html>
